@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Session Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0088cc;
+            --primary-hover: #006699;
+            --secondary-color: #f8f9fa;
+            --text-color: #2c3e50;
+            --text-muted: #6c757d;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --warning-color: #ffc107;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --border-radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .form-group.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 136, 204, 0.1);
+        }
+
+        input:disabled {
+            background: var(--secondary-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px 24px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .result {
+            display: none;
+            background: var(--secondary-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .result.success {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+
+        .result h3 {
+            color: var(--success-color);
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .session-string {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            margin-bottom: 12px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .copy-btn {
+            background: var(--success-color);
+            font-size: 14px;
+            padding: 8px 16px;
+            width: auto;
+            margin: 0;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.error {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid rgba(220, 53, 69, 0.2);
+            color: var(--error-color);
+        }
+
+        .alert.warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            color: #856404;
+        }
+
+        .footer {
+            padding: 20px 30px;
+            background: var(--secondary-color);
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .config-section {
+            background: var(--secondary-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .config-section h3 {
+            margin-bottom: 16px;
+            font-size: 16px;
+            color: var(--text-color);
+        }
+
+        .config-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .config-row input {
+            flex: 1;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .config-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Telegram Session Generator</h1>
+            <p>Generate your session string securely in your browser</p>
+        </div>
+
+        <div class="content">
+            <div class="config-section">
+                <h3>API Configuration</h3>
+                <div class="alert warning" id="configWarning">
+                    <strong>Important:</strong> You need your own Telegram API credentials. Get them from <a
+                        href="https://my.telegram.org" target="_blank">my.telegram.org</a>
+                </div>
+                <div class="config-row">
+                    <input type="text" id="apiId" placeholder="API ID" />
+                    <input type="text" id="apiHash" placeholder="API Hash" />
+                </div>
+            </div>
+
+            <div class="alert error" id="errorAlert"></div>
+
+            <form id="sessionForm">
+                <div class="form-group active" id="phoneGroup">
+                    <label for="phone">Phone Number</label>
+                    <div class="input-container">
+                        <input type="tel" id="phone" placeholder="+1234567890" disabled />
+                    </div>
+                    <button type="button" class="btn" id="phoneSend" disabled>Send Code</button>
+                </div>
+
+                <div class="form-group" id="codeGroup">
+                    <label for="code">Verification Code</label>
+                    <div class="input-container">
+                        <input type="text" id="code" placeholder="Enter the code you received" />
+                    </div>
+                    <button type="button" class="btn" id="codeSend">Submit Code</button>
+                </div>
+
+                <div class="form-group" id="passwordGroup">
+                    <label for="password">Two-Factor Password</label>
+                    <div class="input-container">
+                        <input type="password" id="password" placeholder="Enter your 2FA password" />
+                    </div>
+                    <button type="button" class="btn" id="passwordSend">Submit Password</button>
+                </div>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Connecting to Telegram...</p>
+            </div>
+
+            <div class="result" id="result">
+                <h3>✅ Session Created Successfully!</h3>
+                <p style="margin-bottom: 12px;">Your session string:</p>
+                <div class="session-string" id="sessionString"></div>
+                <button type="button" class="btn copy-btn" id="copyBtn">📋 Copy Session String</button>
+                <p style="margin-top: 12px; font-size: 14px; color: var(--text-muted);">
+                    <strong>Important:</strong> Save this session string securely. You can use it to authenticate
+                    without entering your phone number again.
+                </p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>
+                🔒 All processing happens in your browser. No data is stored or transmitted to any server.
+                <br>
+                Built with <a href="https://github.com/gram-js/gramjs" target="_blank">GramJS</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="telegram.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
